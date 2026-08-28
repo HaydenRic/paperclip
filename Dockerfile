@@ -3,8 +3,9 @@ FROM node:lts-trixie-slim AS base
 ARG USER_UID=1000
 ARG USER_GID=1000
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ca-certificates gosu curl gh git wget ripgrep python3 \
+  && apt-get install -y --no-install-recommends ca-certificates gosu curl gh git wget ripgrep python3 python3-pip \
   && rm -rf /var/lib/apt/lists/* \
+  && python3 -m pip install "markitdown[all]" --break-system-packages \
   && corepack enable
 
 # Modify the existing node user/group to have the specified UID/GID to match host user
@@ -78,10 +79,11 @@ WORKDIR /app
 # (the single most expensive layer: four CLI toolchains + apt, per arch) can
 # never hit the layer cache and rebuilds on every build.
 RUN echo "cli-tools-epoch: ${CLI_TOOLS_CACHE_EPOCH}" \
-  && npm install --global --omit=dev @anthropic-ai/claude-code@latest @openai/codex@latest opencode-ai @google/gemini-cli@latest \
+  && npm install --global --omit=dev @anthropic-ai/claude-code@latest opensrc newsjack@latest @openai/codex@latest opencode-ai @google/gemini-cli@latest \
   && apt-get update \
-  && apt-get install -y --no-install-recommends openssh-client jq \
+  && apt-get install -y --no-install-recommends openssh-client jq python3-pip gcc python3-dev \
   && rm -rf /var/lib/apt/lists/* \
+  && python3 -m pip install "markitdown[all]" --break-system-packages \
   && mkdir -p /paperclip \
   && chown node:node /paperclip
 

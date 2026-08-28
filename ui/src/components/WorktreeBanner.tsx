@@ -18,6 +18,11 @@ export function WorktreeBanner() {
 
   if (!branding) return null;
 
+  const isPublicProductionHost =
+    typeof window !== "undefined" && window.location.hostname === "paperclip.cmoxpert.com";
+
+  if (isPublicProductionHost) return null;
+
   return (
     <div
       className="relative overflow-hidden border-b px-3 py-1.5 text-(length:--text-micro) font-medium tracking-(--tracking-caps) uppercase"

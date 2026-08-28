@@ -1,17 +1,19 @@
 services:
   db:
-    image: postgres:17-alpine
     environment:
-      POSTGRES_USER: paperclip
-      POSTGRES_PASSWORD: paperclip
       POSTGRES_DB: paperclip
+      POSTGRES_PASSWORD: paperclip
+      POSTGRES_USER: paperclip
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U paperclip -d paperclip"]
       interval: 2s
-      timeout: 5s
       retries: 30
+      test:
+      - CMD-SHELL
+      - pg_isready -U paperclip -d paperclip
+      timeout: 5s
+    image: postgres:17-alpine
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -19,22 +21,52 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
-    ports:
-      - "3100:3100"
-    environment:
-      DATABASE_URL: postgres://paperclip:paperclip@db:5432/paperclip
-      PORT: "3100"
-      SERVE_UI: "true"
-      PAPERCLIP_DEPLOYMENT_MODE: "authenticated"
-      PAPERCLIP_DEPLOYMENT_EXPOSURE: "private"
-      PAPERCLIP_PUBLIC_URL: "${PAPERCLIP_PUBLIC_URL:-http://localhost:3100}"
-      BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET must be set}"
-    volumes:
-      - paperclip-data:/paperclip
     depends_on:
       db:
         condition: service_healthy
-
+    env_file:
+    - /root/claude-token.env
+    environment:
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      DATABASE_URL: postgres://paperclip:paperclip@db:5432/paperclip
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      HEARTBEAT_SCHEDULER_INTERVAL_MS: '1800000'
+      HOME: /paperclip
+      MAUTIC_PUBLIC_KEY: ${MAUTIC_PUBLIC_KEY}
+      MAUTIC_SECRET_KEY: ${MAUTIC_SECRET_KEY}
+      MAUTIC_URL: ${MAUTIC_URL}
+      N8N_API_KEY: ${N8N_API_KEY}
+      N8N_URL: ${N8N_URL}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENCODE_ALLOW_ALL_MODELS: 'true'
+      OPENCODE_API_KEY: ${OPENCODE_API_KEY}
+      OPENCODE_BASE_URL: https://opencode.ai/zen/go/v1
+      OPENCODE_GO_API_KEY: ${OPENCODE_GO_API_KEY}
+      OPENCODE_GO_BASE_URL: https://opencode.ai/zen/go/v1
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      PAPERCLIP_AUTH_DISABLE_SIGN_UP: 'true'
+      PAPERCLIP_DEPLOYMENT_EXPOSURE: private
+      PAPERCLIP_DEPLOYMENT_MODE: authenticated
+      PAPERCLIP_GITHUB_TOKEN: ${PAPERCLIP_GITHUB_TOKEN}
+      PAPERCLIP_PUBLIC_URL: ${PAPERCLIP_PUBLIC_URL}
+      PORT: '3100'
+      POSTIZ_API_KEY: ${POSTIZ_API_KEY}
+      SERVE_UI: 'true'
+      SUPABASE_API_KEY: ${SUPABASE_API_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      SUPABASE_URL: ${SUPABASE_URL}
+      TIRITH_ENABLED: 'false'
+    ports:
+    - 3100:3100
+    restart: unless-stopped
+    volumes:
+    - /opt/hermes-wrapper.sh:/usr/local/bin/hermes
+    - /root/.local/share/uv/python:/opt/uv-python
+    - /opt/paperclip-data/hermes:/paperclip/.hermes
+    - /opt/paperclip-data/ssh:/home/node/.ssh
+    - /root/.claude/.credentials.json:/paperclip/.claude/.credentials.json
+    - /root/.claude/.credentials.json:/root/.claude/.credentials.json
+    - paperclip-data:/paperclip
 volumes:
   pgdata:
   paperclip-data:
