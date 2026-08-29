@@ -57,7 +57,7 @@ services:
       SUPABASE_URL: ${SUPABASE_URL}
       TIRITH_ENABLED: 'false'
     ports:
-    - 3100:3100
+    - 127.0.0.1:3100:3100
     restart: unless-stopped
     volumes:
     - /opt/hermes-wrapper.sh:/usr/local/bin/hermes
